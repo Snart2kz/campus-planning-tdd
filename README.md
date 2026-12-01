@@ -71,3 +71,10 @@ La branche `draft` contient une solution de l'exercice des jours spéciaux. Cons
 ```bash
 git switch draft
 ```
+
+Liste des etudiants:
+1-HACHEME Loan
+2-GOUTHON Bachard
+3-HOUNGAN Ken
+4-KINTOSSOU Duc-Martin
+5-TCHOGBE Légérol

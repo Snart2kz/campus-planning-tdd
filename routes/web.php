@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\Admin\SpecialDayController;
 use App\Http\Controllers\CourseController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('{group}/edit', [GroupController::class, 'edit'])->name('.edit');
         Route::put('{group}', [GroupController::class, 'update'])->name('.update');
         Route::delete('{group}', [GroupController::class, 'destroy'])->name('.destroy');
+            });
+
+    Route::middleware('can:manage-groups')->prefix('admin/special-days')->name('admin.special-days')->group(function () {
+        Route::get('/', [SpecialDayController::class, 'index']);
+        Route::post('/', [SpecialDayController::class, 'store'])->name('.store');
+    
     });
 });
 

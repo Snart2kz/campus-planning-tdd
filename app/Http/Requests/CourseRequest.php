@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\Room;
 use App\Enums\Weekday;
 use App\Models\Course;
+use App\Models\SpecialDay;
 use App\Models\User;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -82,13 +83,20 @@ class CourseRequest extends FormRequest
     public function after(): array
     {
         return [
-            function (Validator $validator): void {
+                        function (Validator $validator): void {
                 if ($validator->errors()->isNotEmpty()) {
                     return;
                 }
 
                 if ($this->overlapsAnotherCourse()) {
                     $validator->errors()->add('starts_at', 'Ce créneau chevauche un autre cours que vous enseignez déjà.');
+                }
+
+                if ($this->fallsOnSpecialDay()) {
+                    $validator->errors()->add(
+                        'day_of_week',
+                        'Ce jour est déclaré jour spécial : aucun cours ne peut y être programmé.',
+                    );
                 }
             },
         ];
@@ -107,6 +115,19 @@ class CourseRequest extends FormRequest
     /**
      * Determine if the professor already teaches another course in this slot.
      */
+   
+    private function fallsOnSpecialDay(): bool
+    {
+        $weekday = Weekday::tryFrom($this->integer('day_of_week'));
+
+        if ($weekday === null) {
+            return false;
+        }
+
+        $date = $weekday->dateInWeekOf(Weekday::currentWeekStart());
+
+        return SpecialDay::query()->whereDate('date', $date)->exists();
+    }
     private function overlapsAnotherCourse(): bool
     {
         /** @var User $professor */
